@@ -20,6 +20,7 @@ type Configuration = {
   port: number;
   host: string;
   braveApiKey: string;
+  braveAnswersApiKey: string;
   loggingLevel: LoggingLevel;
   enabledTools: string[];
   disabledTools: string[];
@@ -31,6 +32,7 @@ const state: Configuration & { ready: boolean } = {
   port: 8080,
   host: '0.0.0.0',
   braveApiKey: process.env.BRAVE_API_KEY ?? '',
+  braveAnswersApiKey: process.env.BRAVE_ANSWERS_API_KEY ?? '',
   loggingLevel: 'info',
   ready: false,
   enabledTools: [],
@@ -47,6 +49,11 @@ export function isToolPermittedByUser(toolName: string): boolean {
 export function getOptions(): Configuration | false {
   const program = new Command()
     .option('--brave-api-key <string>', 'Brave API key', process.env.BRAVE_API_KEY ?? '')
+    .option(
+      '--brave-answers-api-key <string>',
+      'Brave Answers API key',
+      process.env.BRAVE_ANSWERS_API_KEY ?? ''
+    )
     .option('--logging-level <string>', 'Logging level', process.env.BRAVE_MCP_LOG_LEVEL ?? 'info')
     .option(
       '--transport <stdio|http>',
@@ -117,9 +124,10 @@ export function getOptions(): Configuration | false {
     return false;
   }
 
-  if (!options.braveApiKey) {
+  // Either braveApiKey or braveAnswersApiKey is required
+  if (!options.braveApiKey && !options.braveAnswersApiKey) {
     console.error(
-      'Error: --brave-api-key is required. You can get one at https://brave.com/search/api/.'
+      'Error: --brave-api-key or --brave-answers-api-key is required, depending on the endpoint(s) you intend to use. You can get an API key at https://brave.com/search/api/.'
     );
     return false;
   }
@@ -143,6 +151,7 @@ export function getOptions(): Configuration | false {
 
   // Update state
   state.braveApiKey = options.braveApiKey;
+  state.braveAnswersApiKey = options.braveAnswersApiKey;
   state.transport = options.transport;
   state.port = options.port;
   state.host = options.host;
